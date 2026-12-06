@@ -1,0 +1,82 @@
+{
+ "mint": "9fuEr3LfJCuVqwJB2UUCo7sNiPixdM1Ndm7ZDHgZpump",
+ "name": "Jesus take the wheel",
+ "symbol": "JTTW",
+ "price_usd": "0.00000499277761",
+ "fdv_usd": "9985.5552191367",
+ "total_reserve_usd": 4367.7206,
+ "volume_h24_usd": 105.2484876946,
+ "launchpad": "pump.fun",
+ "first_pool_dex": "pump-fun",
+ "first_pool_created_at": "2026-12-06T03:01:51Z",
+ "age_days": 0.0,
+ "launchpad_details": {
+  "graduation_percentage": 1.91,
+  "completed": false,
+  "completed_at": null,
+  "migrated_destination_pool_address": null
+ },
+ "holders": null,
+ "gt_score": 19.74025974025974,
+ "health": {
+  "score": 44.9,
+  "band": "Fragile",
+  "components": {
+   "liquidity": {
+    "points": 13.7,
+    "max": 25,
+    "inputs": {
+     "total_reserve_usd": 4367.7206
+    }
+   },
+   "activity": {
+    "points": 2.2,
+    "max": 25,
+    "inputs": {
+     "volume_h24_usd": 105.2484876946,
+     "vol_reserve_ratio": 0.02,
+     "unique_traders_h24": 4,
+     "wash_guard_applied": false
+    }
+   },
+   "holders": {
+    "points": null,
+    "max": 20,
+    "inputs": {
+     "holders": null
+    },
+    "note": "holder data unavailable (Beta coverage)"
+   },
+   "momentum": {
+    "points": 13.2,
+    "max": 15,
+    "inputs": {
+     "ath": 5.617316381777753e-06,
+     "last_close": 4.99277760956834e-06,
+     "drawdown_pct": 11.1
+    }
+   },
+   "safety_age": {
+    "points": 6.8,
+    "max": 15,
+    "inputs": {
+     "mint_authority": "no",
+     "freeze_authority": "no",
+     "age_days": 0.0,
+     "gt_score": 19.74025974025974,
+     "developer_holding_pct": 0.42,
+     "dev_penalty": 0
+    }
+   }
+  },
+  "renormalized": true,
+  "available_max": 80,
+  "confidence": "ok"
+ },
+ "derived": {
+  "reserve_volume_from_pools": true,
+  "pools_counted": 1
+ },
+ "source": "coingecko",
+ "fetched_at": "2026-12-06T03:05:19.010798+00:00"
+}
