@@ -7,7 +7,7 @@
 // Base URL of the deployed lookup Worker (see worker/), e.g.
 // "https://solana-token-survival-lookup.<account>.workers.dev".
 // Leave "" to serve precomputed samples only.
-const LOOKUP_API = "";
+const LOOKUP_API = "https://stsi-lookup.hchengrui9.workers.dev";
 
 const SAMPLE_FALLBACK = {
   generated_at: null, source: "sample", status: "sample",
