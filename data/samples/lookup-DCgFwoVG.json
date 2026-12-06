@@ -1,0 +1,79 @@
+{
+ "mint": "DCgFwoVGQjDLHYvbwUSNar1t31RJMLk6RLzuHFW9pump",
+ "name": "Quantum Aura",
+ "symbol": "QAURA",
+ "price_usd": "0.0004195954184",
+ "fdv_usd": "418023.961845729",
+ "total_reserve_usd": "23761.175966094299364160364628",
+ "volume_h24_usd": "3656988.24848534",
+ "launchpad": "pump.fun (graduated)",
+ "first_pool_dex": "pumpswap",
+ "first_pool_created_at": "2026-12-05T02:40:38Z",
+ "age_days": 1.02,
+ "launchpad_details": {
+  "graduation_percentage": 100.0,
+  "completed": true,
+  "completed_at": "2026-12-05T02:40:39.000Z",
+  "migrated_destination_pool_address": "4p7B29rZvjvCVbzjUSZDJJiMdWe6ywu8JhoduXgygn7m"
+ },
+ "holders": 12229,
+ "gt_score": 53.72162337662337,
+ "health": {
+  "score": 67.8,
+  "band": "Healthy",
+  "components": {
+   "liquidity": {
+    "points": 19.8,
+    "max": 25,
+    "inputs": {
+     "total_reserve_usd": 23761.1759660943
+    }
+   },
+   "activity": {
+    "points": 17.5,
+    "max": 25,
+    "inputs": {
+     "volume_h24_usd": 3656988.24848534,
+     "vol_reserve_ratio": 153.91,
+     "unique_traders_h24": 14793,
+     "wash_guard_applied": true
+    }
+   },
+   "holders": {
+    "points": 20.0,
+    "max": 20,
+    "inputs": {
+     "holders": 12229,
+     "top_10_pct": 13.1354
+    }
+   },
+   "momentum": {
+    "points": 1.4,
+    "max": 15,
+    "inputs": {
+     "ath": 0.00429931564253111,
+     "last_close": 0.0006056511532316049,
+     "drawdown_pct": 85.9
+    }
+   },
+   "safety_age": {
+    "points": 9.1,
+    "max": 15,
+    "inputs": {
+     "mint_authority": "no",
+     "freeze_authority": "no",
+     "age_days": 1.02,
+     "gt_score": 53.72162337662337,
+     "developer_holding_pct": 0.0,
+     "dev_penalty": 0
+    }
+   }
+  },
+  "renormalized": false,
+  "available_max": 100,
+  "confidence": "ok"
+ },
+ "derived": {},
+ "source": "coingecko",
+ "fetched_at": "2026-12-06T03:05:21.850532+00:00"
+}
