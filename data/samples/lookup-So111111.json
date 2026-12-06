@@ -1,0 +1,74 @@
+{
+ "mint": "So11111111111111111111111111111111111111112",
+ "name": "Wrapped SOL",
+ "symbol": "SOL",
+ "price_usd": "58.997170874",
+ "fdv_usd": "807238606.097146",
+ "total_reserve_usd": "16043081649.63871436699017802674221929138052196334055733975217925553345998965284164802699941829320613402714115348910257493129150644",
+ "volume_h24_usd": "2163225183.46833",
+ "launchpad": "Direct DEX launch",
+ "first_pool_dex": "orca",
+ "first_pool_created_at": "2023-07-05T14:33:05Z",
+ "age_days": 1249.52,
+ "launchpad_details": null,
+ "holders": 4357468,
+ "gt_score": 89.6103896103896,
+ "health": {
+  "score": 76.7,
+  "band": "Healthy",
+  "components": {
+   "liquidity": {
+    "points": 25.0,
+    "max": 25,
+    "inputs": {
+     "total_reserve_usd": 16043081649.638714
+    }
+   },
+   "activity": {
+    "points": 10.8,
+    "max": 25,
+    "inputs": {
+     "volume_h24_usd": 2163225183.46833,
+     "vol_reserve_ratio": 0.13,
+     "unique_traders_h24": 24891,
+     "wash_guard_applied": false
+    }
+   },
+   "holders": {
+    "points": 12.1,
+    "max": 20,
+    "inputs": {
+     "holders": 4357468,
+     "top_10_pct": 59.6667
+    }
+   },
+   "momentum": {
+    "points": 14.2,
+    "max": 15,
+    "inputs": {
+     "ath": 59.485600444871004,
+     "last_close": 56.545684254347,
+     "drawdown_pct": 4.9
+    }
+   },
+   "safety_age": {
+    "points": 14.6,
+    "max": 15,
+    "inputs": {
+     "mint_authority": "no",
+     "freeze_authority": "no",
+     "age_days": 1249.52,
+     "gt_score": 89.6103896103896,
+     "developer_holding_pct": null,
+     "dev_penalty": 0
+    }
+   }
+  },
+  "renormalized": false,
+  "available_max": 100,
+  "confidence": "ok"
+ },
+ "derived": {},
+ "source": "coingecko",
+ "fetched_at": "2026-12-06T03:05:35.936291+00:00"
+}
