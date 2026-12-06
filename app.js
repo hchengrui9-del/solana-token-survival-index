@@ -1,6 +1,13 @@
 // Solana Token Survival Index — static front end.
 // Reads precomputed snapshots (data/cohorts.json, data/samples/*.json).
-// No build step, no external dependencies.
+// Token lookup uses the Cloudflare Worker proxy when LOOKUP_API is set,
+// and falls back to precomputed samples otherwise. No build step,
+// no external dependencies.
+
+// Base URL of the deployed lookup Worker (see worker/), e.g.
+// "https://solana-token-survival-lookup.<account>.workers.dev".
+// Leave "" to serve precomputed samples only.
+const LOOKUP_API = "";
 
 const SAMPLE_FALLBACK = {
   generated_at: null, source: "sample", status: "sample",
@@ -11,6 +18,10 @@ const SAMPLE_FALLBACK = {
   liquidity_crosscheck: null
 };
 
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
 function pct(x) { return x == null ? "—" : (x * 100).toFixed(1) + "%"; }
 function fmtUsd(x) {
   if (x == null) return "—";
@@ -72,7 +83,7 @@ function renderChart(data) {
     `<rect x="${padL + 80}" y="8" width="12" height="12" fill="#14f195"/><text x="${padL + 98}" y="18" fill="#e8ecf3" font-size="12">Day 30</text>`;
   rows.forEach(([lp, v], i) => {
     const y = top + i * rowH;
-    svg += `<text x="${padL - 10}" y="${y + 22}" fill="#e8ecf3" font-size="13" text-anchor="end">${lp}</text>` +
+    svg += `<text x="${padL - 10}" y="${y + 22}" fill="#e8ecf3" font-size="13" text-anchor="end">${esc(lp)}</text>` +
       `<text x="${padL - 10}" y="${y + 38}" fill="#98a2b8" font-size="11" text-anchor="end">n=${v.day7.n}</text>`;
     const bar = (stat, yy, color) => {
       if (stat.rate == null) return `<text x="${padL + 4}" y="${yy + 12}" fill="#98a2b8" font-size="11">pending</text>`;
@@ -83,7 +94,8 @@ function renderChart(data) {
           `<line x1="${x(stat.ci95[0])}" y1="${yy + 2}" x2="${x(stat.ci95[0])}" y2="${yy + 11}" stroke="#e8ecf3"/>` +
           `<line x1="${x(stat.ci95[1])}" y1="${yy + 2}" x2="${x(stat.ci95[1])}" y2="${yy + 11}" stroke="#e8ecf3"/>`;
       }
-      s += `<text x="${x(stat.rate) + 8}" y="${yy + 11}" fill="#e8ecf3" font-size="12">${pct(stat.rate)}</text>`;
+      const labelX = Math.min((stat.ci95[1] != null ? x(stat.ci95[1]) : x(stat.rate)) + 8, W - 52);
+      s += `<text x="${labelX}" y="${yy + 11}" fill="#e8ecf3" font-size="12">${pct(stat.rate)}</text>`;
       return s;
     };
     svg += bar(v.day7, y + 4, "#9945ff") + bar(v.day30, y + 24, "#14f195");
@@ -93,7 +105,7 @@ function renderChart(data) {
 
   let t = "<table><thead><tr><th>Launchpad</th><th>n</th><th>Day 7</th><th>95% CI</th><th>Day 30</th><th>95% CI</th></tr></thead><tbody>";
   for (const [lp, v] of rows) {
-    t += `<tr><td>${lp}</td><td>${v.day7.n}</td><td>${pct(v.day7.rate)}</td>` +
+    t += `<tr><td>${esc(lp)}</td><td>${v.day7.n}</td><td>${pct(v.day7.rate)}</td>` +
       `<td>${pct(v.day7.ci95[0])}–${pct(v.day7.ci95[1])}</td><td>${pct(v.day30.rate)}</td>` +
       `<td>${pct(v.day30.ci95[0])}–${pct(v.day30.ci95[1])}</td></tr>`;
   }
@@ -107,7 +119,8 @@ function inputsText(inputs) {
     .filter(([, v]) => v !== null && v !== undefined)
     .map(([k, v]) => {
       let val = v;
-      if (typeof v === "number" && (k.includes("usd") || k.includes("reserve"))) val = fmtUsd(v);
+      if (typeof v === "number" && k.endsWith("_usd")) val = fmtUsd(v);
+      else if (typeof v === "number" && v !== 0 && Math.abs(v) < 0.01) val = v.toPrecision(3);
       else if (typeof v === "number") val = Number(v).toLocaleString(undefined, { maximumFractionDigits: 2 });
       return k.replaceAll("_", " ") + ": " + val;
     }).join(" · ");
@@ -119,16 +132,16 @@ function renderLookup(d) {
   const bandCls = "band-" + (h.band || "").split(" ")[0].replace("/", "");
   let html = `<div class="health-head">
     <div class="health-score">${h.score == null ? "—" : h.score}</div>
-    <div><span class="band ${bandCls}">${h.band}</span>
-    <div class="token-meta" style="margin-top:6px"><strong>${d.symbol || ""}</strong> ${d.name || ""} · ${d.mint.slice(0, 6)}…${d.mint.slice(-4)}</div>
-    <div class="token-meta">Launchpad: ${d.launchpad} · Age: ${d.age_days == null ? "—" : d.age_days + "d"} · Reserve: ${fmtUsd(d.total_reserve_usd)} · 24h vol: ${fmtUsd(d.volume_h24_usd)} · Holders: ${d.holders == null ? "n/a" : Number(d.holders).toLocaleString()}${h.confidence === "low" ? " · low-confidence (partial data)" : ""}</div></div></div>`;
+    <div><span class="band ${bandCls}">${esc(h.band)}</span>
+    <div class="token-meta" style="margin-top:6px"><strong>${esc(d.symbol || "")}</strong> ${esc(d.name || "")} · ${esc(d.mint.slice(0, 6))}…${esc(d.mint.slice(-4))}</div>
+    <div class="token-meta">Launchpad: ${esc(d.launchpad)} · Age: ${d.age_days == null ? "—" : d.age_days + "d"} · Reserve: ${fmtUsd(d.total_reserve_usd)} · 24h vol: ${fmtUsd(d.volume_h24_usd)} · Holders: ${d.holders == null ? "n/a" : Number(d.holders).toLocaleString()}${h.confidence === "low" ? " · low-confidence (partial data)" : ""}</div></div></div>`;
   for (const [key, c] of Object.entries(h.components)) {
     const na = c.points == null;
     const w = na ? 100 : Math.round(100 * c.points / c.max);
     html += `<div class="comp"><div class="comp-top"><span class="comp-name">${COMP_LABELS[key] || key}</span>` +
       `<span class="comp-pts">${na ? "n/a" : c.points + " / " + c.max}</span></div>` +
       `<div class="bar"><div class="bar-fill${na ? " na" : ""}" style="width:${w}%"></div></div>` +
-      `<div class="comp-inputs">${inputsText(c.inputs)}${c.note ? " · " + c.note : ""}</div></div>`;
+      `<div class="comp-inputs">${esc(inputsText(c.inputs))}${c.note ? " · " + esc(c.note) : ""}</div></div>`;
   }
   if (h.renormalized) html += `<p class="fineprint">Score renormalized over available components (${h.available_max}/100 points observable).</p>`;
   box.innerHTML = html;
@@ -153,10 +166,49 @@ async function initLookup() {
   if (first) { document.getElementById("mint-input").value = first; doLookup(); }
 }
 
+function setLookupMode(text) {
+  const el = document.getElementById("lookup-mode");
+  if (el) el.textContent = text;
+}
+
 async function doLookup() {
   const mint = document.getElementById("mint-input").value.trim();
   const box = document.getElementById("lookup-result");
+  const btn = document.getElementById("mint-btn");
   if (!mint) { box.innerHTML = "<p class='fineprint'>Enter a mint address.</p>"; return; }
+
+  if (LOOKUP_API) {
+    btn.disabled = true;
+    box.innerHTML = "<p class='fineprint'>Checking token…</p>";
+    try {
+      const r = await fetch(LOOKUP_API.replace(/\/$/, "") + "/lookup?mint=" + encodeURIComponent(mint));
+      const body = await r.json().catch(() => ({}));
+      if (r.ok && body.health) {
+        renderLookup(body);
+        setLookupMode("Live lookup via CoinGecko API (edge-cached 60s per token).");
+        return;
+      }
+      if (r.status === 404) {
+        box.innerHTML = "<p class='fineprint'>No Solana token found for that mint address.</p>";
+        return;
+      }
+      if (r.status === 429) {
+        box.innerHTML = "<p class='fineprint'>CoinGecko rate limit reached — wait a minute and retry.</p>";
+        return;
+      }
+      throw new Error(body.error || ("lookup proxy HTTP " + r.status));
+    } catch (e) {
+      // Proxy unreachable/failed: fall through to samples below.
+      if (!SAMPLES[mint]) {
+        box.innerHTML = "<p class='fineprint'>Live lookup unavailable (" + esc(e.message) + "). " +
+          "Try one of the sample tokens above.</p>";
+        return;
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
   const meta = SAMPLES[mint];
   if (!meta) {
     box.innerHTML = "<p class='fineprint'>Demo mode serves precomputed samples only — try one of the sample tokens above. " +
@@ -165,8 +217,11 @@ async function doLookup() {
   }
   try {
     renderLookup(await loadJson(meta.file));
+    setLookupMode(LOOKUP_API
+      ? "Live proxy unreachable — showing a precomputed sample for this token."
+      : "Demo mode: lookups are served from precomputed samples. Live lookup runs through the serverless proxy in production (see README).");
   } catch (e) {
-    box.innerHTML = "<p class='fineprint'>Could not load sample data (" + e.message + ").</p>";
+    box.innerHTML = "<p class='fineprint'>Could not load sample data (" + esc(e.message) + ").</p>";
   }
 }
 

@@ -1,0 +1,12 @@
+# Solana Token Survival Index — lookup proxy Worker.
+# Deploy:  npx wrangler deploy
+# Secret:  npx wrangler secret put COINGECKO_API_KEY   (never commit the key)
+name = "solana-token-survival-lookup"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Optional: restrict CORS to the deployed site origin, e.g.
+# ALLOWED_ORIGIN = "https://hchengrui9-del.github.io"
+# [vars]
+# ALLOWED_ORIGIN = "*"

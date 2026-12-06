@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solana Token Survival Index — how many launches are still alive?</title>
 <meta name="description" content="What share of newly launched Solana tokens are still trading after 7 and 30 days, by launchpad — plus a per-token health score. Data: CoinGecko API.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='38' fill='none' stroke='%2314f195' stroke-width='10'/%3E%3Ccircle cx='50' cy='50' r='12' fill='%239945ff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -65,9 +66,9 @@
     </div>
     <div class="sample-row" id="sample-row"></div>
     <div id="lookup-result"></div>
-    <p class="fineprint">Demo mode: lookups are served from precomputed samples.
-    In production a serverless proxy holds the CoinGecko API key server-side and
-    answers live lookups (see README).</p>
+    <p class="fineprint" id="lookup-mode">Live lookups run through a serverless
+    proxy that holds the CoinGecko API key server-side; precomputed samples are
+    served when the proxy is not configured (see README).</p>
   </section>
 
   <section id="methodology" class="card">

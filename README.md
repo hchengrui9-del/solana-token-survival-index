@@ -8,8 +8,10 @@ and day 30 — still trading, and still liquid — split by launchpad
 (pump.fun, Raydium LaunchLab, LetsBonk, Meteora DBC, Bags, …). A per-token
 lookup adds an explainable 0–100 health score.
 
+**Live demo:** https://hchengrui9-del.github.io/solana-token-survival-index/
+(GitHub Pages; data refreshes every 6 hours via GitHub Actions)
+
 ![Survival dashboard](docs/screenshots/dashboard.png)
-<!-- screenshot placeholder: replace after first data publish -->
 
 ## What it shows
 
@@ -23,8 +25,9 @@ lookup adds an explainable 0–100 health score.
   (liquidity, activity, holders, momentum, safety & age) each show their raw
   inputs.
 
+![Survival by launchpad and the zombie gap](docs/screenshots/launchpad.png)
+
 ![Token lookup](docs/screenshots/lookup.png)
-<!-- screenshot placeholder -->
 
 ## Setup
 
@@ -61,6 +64,26 @@ runs the snapshot + refresh every 6 hours and commits `data/` updates; it
 reads the key from the `COINGECKO_API_KEY` repository secret and no-ops
 gracefully when the secret is absent.
 
+### Live token lookup (Cloudflare Worker)
+
+The static site answers lookups from precomputed samples until the lookup
+proxy is deployed. The proxy (`worker/`) runs the same health-score logic
+as `pipeline/lookup.py` against CoinGecko, with the key held server-side:
+
+```bash
+cd worker
+npx wrangler deploy
+npx wrangler secret put COINGECKO_API_KEY   # paste your key when prompted
+```
+
+Then set `LOOKUP_API` at the top of `app.js` to the deployed Worker URL
+(e.g. `https://solana-token-survival-lookup.<account>.workers.dev`) and
+redeploy the site. The Worker edge-caches each mint for 60 seconds, returns
+404 for unknown mints and passes through CoinGecko 429s with a readable
+message; if it is unreachable the site falls back to the samples and labels
+them as such. Optionally restrict CORS by setting `ALLOWED_ORIGIN` in
+`worker/wrangler.toml`.
+
 ## How Coingecko API is used
 
 All market data comes from the CoinGecko onchain API (network `solana`),
@@ -76,10 +99,13 @@ base `https://pro-api.coingecko.com/api/v3`, auth via `x-cg-pro-api-key`:
 | `GET /onchain/networks/solana/tokens/{address}/pools` | First-pool (origin) detection, trader breadth |
 | `GET /onchain/networks/solana/tokens/multi/{addresses}` | Batch cohort refresh (liquidity cross-check) |
 | `GET /onchain/networks/solana/dexes` | Authoritative DEX ID list for launchpad attribution |
+| `GET /onchain/networks/solana/pools/{address}/ohlcv/day` | Lookup fallback when token OHLCV is empty (pre-graduation pools) |
 
-Data is attributed to CoinGecko wherever it is shown. The API key lives only
-in environment variables / GitHub secrets — never in the repo
-(`.env.example` shows the shape).
+The Cloudflare Worker lookup proxy calls the token, token-info, token-pools
+and OHLCV endpoints above per lookup (60s edge cache per mint). Data is
+attributed to CoinGecko wherever it is shown. The API key lives only in
+environment variables, GitHub secrets and the Worker secret — never in the
+repo (`.env.example` shows the shape).
 
 ## How Solana is used
 
@@ -106,9 +132,10 @@ controls, launchpad attribution, and the exact health-score formula:
 
 ```
 pipeline/   adapter (CoinGecko/GeckoTerminal), snapshot, backfill, refresh, lookup
+worker/     Cloudflare Worker live-lookup proxy (score.js mirrors pipeline/common.py)
 data/       committed JSON snapshots (cohorts.json, snapshots/, samples/)
 index.html  static site (no build step) + app.js + style.css
-docs/       methodology
+docs/       methodology + screenshots
 .github/    6-hourly snapshot workflow
 ```
 

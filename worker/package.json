@@ -1,0 +1,1 @@
+{"description":"Live token lookup proxy for the Solana Token Survival Index (CoinGecko Onchain).","devDependencies":{"wrangler":"^3.0.0"},"name":"solana-token-survival-lookup","private":true,"scripts":{"check":"node --check src/index.js && node --check src/score.js","deploy":"wrangler deploy","dev":"wrangler dev"},"type":"module","version":"0.2.0"}
