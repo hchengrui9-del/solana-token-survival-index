@@ -117,6 +117,25 @@ def activity_survival(candles, created_ts, day_n, now_ts=None):
     return False
 
 
+def summarize_rows(rows):
+    """Aggregate day-7/day-30 survival over registry rows: overall + by
+    launchpad, plus the merged pump.fun (all launches) group. Single source
+    of truth for backfill and refresh summaries."""
+    def agg(rs):
+        return {
+            "day7": survival_stat([r.get("alive_day7") for r in rs]),
+            "day30": survival_stat([r.get("alive_day30") for r in rs]),
+        }
+    by_lp = {}
+    for r in rows:
+        by_lp.setdefault(r.get("launchpad"), []).append(r)
+    by_lp_out = {lp: agg(rs) for lp, rs in sorted(by_lp.items(), key=lambda kv: str(kv[0]))}
+    pump_all = [r for r in rows if r.get("launchpad") in ("pump.fun", "pump.fun (graduated)")]
+    if pump_all:
+        by_lp_out["pump.fun (all launches)"] = agg(pump_all)
+    return {"overall": agg(rows), "by_launchpad": by_lp_out}
+
+
 def liquidity_survival(token_attrs, now_ts=None):
     """Current-state cross-check: reserve >= $1k AND h24 volume > 0 AND
     traded within 24h (last_trade_timestamp when available)."""

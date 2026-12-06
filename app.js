@@ -43,9 +43,12 @@ function renderHero(data) {
   document.getElementById("stat-day7").textContent = pct(s.overall.day7.rate);
   document.getElementById("stat-day30").textContent = pct(s.overall.day30.rate);
   document.getElementById("stat-n").textContent = (s.overall.day7.n || 0).toLocaleString();
-  const liq = data.liquidity_crosscheck;
+  // Zombie gap compares like with like: day-7 trading vs liquid today on
+  // the SAME tokens (those old enough for day-7 to be observable). The
+  // full-registry cross-check is the fallback for older data files.
+  const liq = data.liquidity_crosscheck_day7_universe || data.liquidity_crosscheck;
   const zombie = (liq && liq.rate != null && s.overall.day7.rate != null)
-    ? Math.abs(s.overall.day7.rate - liq.rate) : null;
+    ? s.overall.day7.rate - liq.rate : null;
   document.getElementById("stat-zombie").textContent = zombie == null ? "—" : (zombie * 100).toFixed(1) + " pts";
   const note = document.getElementById("data-note");
   if (data.status === "sample") {

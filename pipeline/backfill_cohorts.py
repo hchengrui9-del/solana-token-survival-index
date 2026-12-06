@@ -21,7 +21,9 @@ from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from adapter import OnchainClient, index_included, pool_record, rel_id, ApiError
-from common import attribute_launchpad, activity_survival, first_pool, parse_ts, survival_stat
+from common import (attribute_launchpad, activity_survival, first_pool,
+                    parse_ts, summarize_rows, survival_stat)
+import registry as reg
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(REPO, "data", "cohorts.json")
@@ -167,20 +169,30 @@ def build_cohort(client, monday, sample_cap):
 
 def summarize(cohorts):
     """Aggregate survival by launchpad across cohorts + overall."""
-    def agg(rows):
-        return {
-            "day7": survival_stat([r["alive_day7"] for r in rows]),
-            "day30": survival_stat([r["alive_day30"] for r in rows]),
-        }
-    all_rows = [r for c in cohorts for r in c["tokens"]]
-    by_lp = {}
-    for r in all_rows:
-        by_lp.setdefault(r["launchpad"], []).append(r)
-    by_lp_out = {lp: agg(rows) for lp, rows in sorted(by_lp.items())}
-    pump_all = [r for r in all_rows if r["launchpad"] in ("pump.fun", "pump.fun (graduated)")]
-    if pump_all:
-        by_lp_out["pump.fun (all launches)"] = agg(pump_all)
-    return {"overall": agg(all_rows), "by_launchpad": by_lp_out}
+    return summarize_rows([r for c in cohorts for r in c["tokens"]])
+
+
+def write_registry(cohorts):
+    """Persist backfill tokens to the registry, preserving snapshot rows
+    and any liquidity values a previous refresh already measured."""
+    rows = {m: r for m, r in reg.load_registry().items() if r.get("source") != "backfill"}
+    existing = reg.load_registry()
+    for c in cohorts:
+        for t in c["tokens"]:
+            prev = existing.get(t["mint"]) or {}
+            rows[t["mint"]] = reg._row(
+                mint=t["mint"], symbol=t.get("symbol"),
+                cohort_start=c["cohort_start"], first_pool=t.get("first_pool"),
+                first_dex=t.get("first_dex"), launchpad=t.get("launchpad"),
+                created_at=t.get("created_at"), alive_day7=t.get("alive_day7"),
+                alive_day30=t.get("alive_day30"), source="backfill",
+                first_pool_resolved=True,
+                liquid_today=prev.get("liquid_today"),
+                total_reserve_usd=prev.get("total_reserve_usd"),
+                volume_h24_usd=prev.get("volume_h24_usd"))
+    reg.save_registry(rows)
+    print(f"registry: {len(rows)} tokens after backfill write")
+    return rows
 
 
 def main():
@@ -210,6 +222,8 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
         json.dump(out, f, indent=1)
+    if cohorts and not probe:
+        write_registry(cohorts)
     print(f"wrote {OUT} status={status} calls={client.calls}")
     if out["summary"]:
         print(json.dumps(out["summary"]["overall"], indent=1))

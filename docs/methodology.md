@@ -27,6 +27,13 @@ complementary metrics:
 The gap between the two is **zombie liquidity**: reserves parked in pools the
 market has left. Both numbers are always shown together.
 
+Two liquidity rates are published: `liquidity_crosscheck` over the full
+token registry, and `liquidity_crosscheck_day7_universe` over the subset of
+tokens old enough for day-7 activity to be observable. The headline zombie
+gap is day-7 activity survival minus the day-7-universe liquidity rate, so
+both sides describe the same tokens; comparing against the full registry
+would mix in newborn tokens that have not had a day 7 yet.
+
 ## Cohorts
 - **Backfill:** pools created on eight sampled Mondays, enumerated via
   megafilter age sub-windows (4 × 6h per day, `include_inactive_source=true`),
@@ -40,6 +47,25 @@ Bias note: backfill covers *indexed* launches; pools that vanished before
 indexing would bias survival upward. Snapshot-forward cohorts are the primary
 source as they mature; backfill-vs-snapshot deltas are disclosed when both
 exist for overlapping days.
+
+## Token registry (measurement universe)
+All statistics are computed over `data/token_registry.jsonl` — one row per
+tracked token (backfill sample + snapshot-forward captures), carrying
+first-pool attribution and alive flags. `data/cohorts.json` ships only
+summaries plus 50 example rows; it is a presentation artifact, never the
+measurement universe. (An earlier revision measured the liquidity
+cross-check over the trimmed example rows and understated the universe
+10×; the registry exists so that cannot recur.)
+
+Each 6-hour refresh: (1) batch-refreshes current liquidity for every
+registry token via tokens/multi; (2) computes alive_day7/alive_day30 for
+matured rows still missing flags, oldest first, capped at 800 API calls
+per run — snapshot rows first get true-first-pool resolution (their
+first-seen pool may be a migration pool) before their day-7 clock is
+measured; (3) recomputes summaries and both liquidity cross-checks.
+Backfill rows carry cohort_start = Monday of their first-pool creation
+week; snapshot rows carry their creation date and join the day-7/day-30
+denominators as they mature, with pending counts shown until then.
 
 ## Launchpad attribution
 Launchpad = DEX of the token's earliest pool (`pool_created_at` min across

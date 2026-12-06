@@ -44,9 +44,9 @@ export COINGECKO_API_KEY=<your key>
 Run the pipeline:
 
 ```bash
-python3 pipeline/snapshot_new_pools.py 10   # capture new pools (run every 6h)
-python3 pipeline/backfill_cohorts.py        # 8 Monday cohorts -> data/cohorts.json
-python3 pipeline/refresh_cohorts.py         # liquidity cross-check refresh
+python3 pipeline/snapshot_new_pools.py 10   # capture new pools + register tokens (run every 6h)
+python3 pipeline/backfill_cohorts.py        # 8 Monday cohorts -> data/cohorts.json + token registry
+python3 pipeline/refresh_cohorts.py         # full-registry liquidity + alive-flag refresh
 python3 pipeline/lookup.py <mint>           # health score for one token
 ```
 
@@ -133,7 +133,8 @@ controls, launchpad attribution, and the exact health-score formula:
 ```
 pipeline/   adapter (CoinGecko/GeckoTerminal), snapshot, backfill, refresh, lookup
 worker/     Cloudflare Worker live-lookup proxy (score.js mirrors pipeline/common.py)
-data/       committed JSON snapshots (cohorts.json, snapshots/, samples/)
+data/       committed snapshots: token_registry.jsonl (measurement universe),
+            cohorts.json (summaries + 50 example rows), snapshots/, samples/
 index.html  static site (no build step) + app.js + style.css
 docs/       methodology + screenshots
 .github/    6-hourly snapshot workflow
