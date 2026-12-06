@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana Token Survival Index — how many launches are still alive?</title>
+<meta name="description" content="What share of newly launched Solana tokens are still trading after 7 and 30 days, by launchpad — plus a per-token health score. Data: CoinGecko API.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand"><span class="brand-mark">◉</span> Solana Token Survival Index</div>
+    <nav>
+      <a href="#chart">Survival by launchpad</a>
+      <a href="#lookup">Token lookup</a>
+      <a href="#methodology">Methodology</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="kicker">Long-tail market data · Solana onchain</p>
+    <h1>Most Solana tokens die within a week.<br>Here is the body count.</h1>
+    <p class="lede">Every day, tens of thousands of tokens launch on Solana. We track
+    launch cohorts from the CoinGecko onchain API and measure how many are still
+    trading — and still liquid — 7 and 30 days later, split by the launchpad they
+    came from.</p>
+    <div class="stat-row" id="hero-stats">
+      <div class="stat"><div class="stat-num" id="stat-day7">—</div><div class="stat-label">still trading at day 7</div></div>
+      <div class="stat"><div class="stat-num" id="stat-day30">—</div><div class="stat-label">still trading at day 30</div></div>
+      <div class="stat"><div class="stat-num" id="stat-n">—</div><div class="stat-label">launches measured</div></div>
+      <div class="stat"><div class="stat-num" id="stat-zombie">—</div><div class="stat-label">zombie gap (trading vs liquid)</div></div>
+    </div>
+    <p class="fineprint" id="data-note">Loading cohort data…</p>
+  </section>
+
+  <section id="chart" class="card">
+    <h2>Survival by launchpad</h2>
+    <p class="card-sub">Share of launches still trading (≥ $100 daily volume) at day 7 and
+    day 30. Whiskers: 95% Wilson confidence interval. Launchpad = DEX of the token's
+    first pool.</p>
+    <div id="chart-box" class="chart-box"></div>
+    <div id="chart-table"></div>
+  </section>
+
+  <section class="card callout">
+    <h2>The zombie gap</h2>
+    <p>A pool can hold liquidity long after anyone trades in it. We report two numbers
+    side by side: <strong>still trading</strong> (real volume on day 7/30) and
+    <strong>still liquid</strong> (≥ $1,000 reserve and traded in the last 24h).
+    The distance between them is zombie liquidity — money parked in pools the market
+    has already left.</p>
+  </section>
+
+  <section id="lookup" class="card">
+    <h2>Token lookup</h2>
+    <p class="card-sub">Paste a Solana mint address for a 0–100 health score:
+    liquidity, activity, holders, momentum, safety. Every component shows its raw
+    inputs — the bars are the product, the number is a summary.</p>
+    <div class="lookup-row">
+      <input id="mint-input" type="text" placeholder="Token mint address, e.g. DCgFwoVG…pump" spellcheck="false">
+      <button id="mint-btn">Check token</button>
+    </div>
+    <div class="sample-row" id="sample-row"></div>
+    <div id="lookup-result"></div>
+    <p class="fineprint">Demo mode: lookups are served from precomputed samples.
+    In production a serverless proxy holds the CoinGecko API key server-side and
+    answers live lookups (see README).</p>
+  </section>
+
+  <section id="methodology" class="card">
+    <h2>Methodology</h2>
+    <h3>Two survival metrics</h3>
+    <p><strong>Activity survival (headline).</strong> A token is alive at day N (7 or 30)
+    if its daily OHLCV volume on day N (max across N−1…N+1) is at least $100 with a
+    non-zero close. CoinGecko's onchain API has no historical liquidity series, so
+    trading activity is the honest historical proxy: a pool with no trades has no
+    usable liquidity, whatever its nominal reserve.</p>
+    <p><strong>Liquidity survival (cross-check).</strong> A token is liquid today if its
+    total reserve across pools is at least $1,000, 24h volume is above zero, and it
+    traded within the last 24 hours.</p>
+    <h3>Cohorts</h3>
+    <p>Backfill cohorts: pools created on eight sampled Mondays, enumerated with the
+    CoinGecko megafilter (age sub-windows spread across the day,
+    <code>include_inactive_source</code> on), deduplicated to tokens by first pool,
+    stratified-sampled by origin DEX (≤ 600 per cohort). Snapshot-forward cohorts:
+    new pools polled every 6 hours from launch day onward — unbiased by construction,
+    and the source of our own daily liquidity history. Every rate ships with its
+    sample size and a Wilson 95% interval.</p>
+    <h3>Launchpad attribution</h3>
+    <p>Launchpad = the DEX of the token's earliest pool, corroborated by mint suffix
+    (<code>…pump</code>) and CoinGecko <code>launchpad_details</code> (graduation %,
+    migration pool). PumpSwap tokens with a completed launchpad record count as
+    pump.fun graduates. DEX IDs verified against
+    <code>/onchain/networks/solana/dexes</code>.</p>
+    <h3>Health score</h3>
+    <p>Liquidity 25 (log-scaled reserve) · Activity 25 (volume/reserve with a
+    wash-trading guard + unique-trader breadth) · Holders 20 (count +
+    top-10 concentration) · Momentum 15 (drawdown from all-time high) ·
+    Safety &amp; age 15 (mint/freeze authority, age, GT score, developer-holding
+    penalty). Missing inputs mark a component n/a and renormalize the rest —
+    never silently zero-filled. Full formula in <code>docs/methodology.md</code>.</p>
+    <h3>Limitations</h3>
+    <p>Backfill cohorts cover indexed launches; pools that vanished before indexing
+    would bias survival upward, which is why snapshot-forward cohorts are the
+    primary source going forward. Holder data is Beta and lags for tokens under
+    a day old. ATH is the maximum daily high in the returned OHLCV window.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div>Data by <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a>
+    (onchain DEX data, network <code>solana</code>). Built for the Superteam Earn
+    Long Tail hackathon.</div>
+    <div id="foot-updated"></div>
+  </div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
