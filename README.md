@@ -8,6 +8,14 @@ and day 30 — still trading, and still liquid — split by launchpad
 (pump.fun, Raydium LaunchLab, LetsBonk, Meteora DBC, Bags, …). A per-token
 lookup adds an explainable 0–100 health score.
 
+> **Disclaimer:** This is an on-chain research and risk-observation tool
+> only — not financial advice. Survival rates and health scores are computed
+> solely from measurable on-chain features (liquidity, trading activity,
+> holder distribution, authority flags). They describe what already happened
+> to past launch cohorts and cannot predict or guarantee any token's
+> outcome. Off-chain factors such as social-media attention strongly affect
+> token survival and are not captured here.
+
 **Live demo:** https://hchengrui9-del.github.io/solana-token-survival-index/
 (GitHub Pages; data refreshes every 6 hours via GitHub Actions)
 
