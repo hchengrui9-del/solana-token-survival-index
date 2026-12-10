@@ -39,11 +39,28 @@ lookup adds an explainable 0–100 health score.
 
 ## Setup
 
+### Judge quickstart (60 seconds, no API key)
+
+The committed snapshots in `data/` render the full dashboard with no key and no build step:
+
+```
+git clone https://github.com/hchengrui9-del/solana-token-survival-index
+cd solana-token-survival-index
+python3 -m http.server 8000
+# open http://localhost:8000
+```
+
+Token lookups fall back to the precomputed samples (labelled as such) until the
+Cloudflare Worker proxy below is deployed. To re-run the data pipeline yourself,
+continue with the API-key setup in the next section; without a key the pipeline
+falls back to the keyless GeckoTerminal public API for prototyping.
+
+
 Requirements: Python 3.10+ (stdlib only), a CoinGecko API key (Analyst plan
 for megafilter/holders_chart; the hackathon complimentary key works).
 
 ```bash
-git clone <this-repo>
+git clone https://github.com/hchengrui9-del/solana-token-survival-index
 cd solana-token-survival-index
 cp .env.example .env   # then put your key in .env, or:
 export COINGECKO_API_KEY=<your key>
